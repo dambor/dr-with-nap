@@ -1,0 +1,13 @@
+# ALTERNATIVE buffer: hold a fixed warm floor regardless of replica count.
+# Reserves capacity for `replicas` copies of the referenced PodTemplate.
+# Apply this INSTEAD of capacitybuffer-percentage.yaml if you want a guaranteed
+# minimum number of warm node-units at all times.
+apiVersion: autoscaling.x-k8s.io/v1beta1
+kind: CapacityBuffer
+metadata:
+  name: dr-fixed-buffer
+  namespace: my-app
+spec:
+  podTemplateRef:
+    name: buffer-unit-template
+  replicas: 5

@@ -1,0 +1,14 @@
+# DEFAULT DR buffer: reserve warm capacity equal to 20% of the app's replica
+# count. As the deployment grows the buffer grows with it -- no manual tuning.
+# The autoscaler treats this as pending demand and keeps nodes warm.
+apiVersion: autoscaling.x-k8s.io/v1beta1
+kind: CapacityBuffer
+metadata:
+  name: dr-prewarm-buffer
+  namespace: my-app
+spec:
+  scalableRef:
+    apiGroup: apps
+    kind: Deployment
+    name: my-app-deployment
+  percentage: 20

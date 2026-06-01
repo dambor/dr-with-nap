@@ -1,0 +1,25 @@
+# ComputeClass pins auto-created warm nodes to the right machine family so the
+# buffer reserves the hardware the workload actually needs (not just any node).
+# Spot is preferred for the warm buffer to keep idle DR cost low.
+apiVersion: cloud.google.com/v1
+kind: ComputeClass
+metadata:
+  name: hpc-compute
+spec:
+  nodePoolAutoCreation:
+    enabled: true
+  priorities:
+  # First choice: Spot c3 for cheap warm capacity.
+  - machineFamily: c3
+    minCores: 32
+    spot: true
+  # Fall back to on-demand c3 if Spot is unavailable.
+  - machineFamily: c3
+    minCores: 32
+    spot: false
+  # Last resort: n2.
+  - machineFamily: n2
+    minCores: 32
+    spot: false
+  # Don't silently schedule onto the wrong shape if none of the above fit.
+  whenUnsatisfiable: DoNotScaleUp

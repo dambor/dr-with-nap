@@ -1,0 +1,30 @@
+# Example workload. Runs at a reduced replica count on the warm DR cluster and
+# is scaled to full primary-equivalent capacity by scripts/05-failover.sh.
+# The compute-class node selector ties real pods to the same hardware the
+# CapacityBuffer keeps warm, so failover pods land on buffer nodes instantly.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app-deployment
+  namespace: my-app
+  labels:
+    app: my-app
+spec:
+  replicas: 10  # warm DR baseline; failover scales this up
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      nodeSelector:
+        cloud.google.com/compute-class: hpc-compute
+      containers:
+      - name: my-app
+        image: registry.k8s.io/pause:3.10  # replace with your real image
+        resources:
+          requests:
+            cpu: "16"
+            memory: 32Gi

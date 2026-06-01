@@ -1,0 +1,24 @@
+# PodTemplate the fixed CapacityBuffer reserves capacity for. Its resource
+# requests and node selector define the *shape* of a warm node-unit, so size
+# these to mirror one real application pod. The compute-class selector routes
+# the warm nodes through the hpc-compute ComputeClass (Spot-preferred).
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: buffer-unit-template
+  namespace: my-app
+template:
+  metadata:
+    labels:
+      app: my-app
+      role: capacity-buffer
+  spec:
+    nodeSelector:
+      cloud.google.com/compute-class: hpc-compute
+    containers:
+    - name: buffer
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: "16"
+          memory: 32Gi
